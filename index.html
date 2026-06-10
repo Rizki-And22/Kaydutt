@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Do You Love Me?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: 'Playfair Display', Georgia, serif;
+  background: #fff9fb;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  position: relative;
+}
+
+.petal {
+  position: fixed;
+  animation: fall linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes fall {
+  0%   { transform: translateY(-40px) rotate(0deg);   opacity: 0.2; }
+  100% { transform: translateY(110vh) rotate(360deg);  opacity: 0.05; }
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #f5c6d0;
+  border-radius: 24px;
+  padding: 1.75rem 1.25rem 2rem;
+  text-align: center;
+  width: 100%;
+  max-width: 340px;
+  position: relative;
+  z-index: 1;
+}
+
+.hearts-row {
+  font-size: 20px;
+  letter-spacing: 6px;
+  margin-bottom: 1rem;
+  color: #e05b7a;
+}
+
+h1 {
+  font-size: clamp(20px, 6vw, 28px);
+  font-weight: 700;
+  color: #2c2c2a;
+  line-height: 1.2;
+  margin-bottom: 0.4rem;
+  transition: all 0.5s ease;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: #888780;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+
+.cat-wrap {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #fff0f4;
+  border: 1px solid #f5c6d0;
+  margin: 0 auto 1.5rem;
+  overflow: hidden; /* penting supaya gambar yang keluar dipotong */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cat-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* gambar memenuhi frame bulat */
+}
+
+
+/* YES button — stays in card */
+.btn-yes {
+  background: #e05b7a;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 13px 36px;
+  font-size: 16px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+  transition: transform 0.15s;
+}
+
+.btn-yes:active { transform: scale(0.97); }
+
+/* NO button — floats, but clamped inside viewport */
+.btn-no {
+  background: #f7f7f5;
+  color: #888780;
+  border: 1px solid #d3d1c7;
+  border-radius: 10px;
+  padding: 13px 36px;
+  font-size: 16px;
+  font-family: 'Playfair Display', Georgia, serif;
+  cursor: pointer;
+  position: fixed;
+  z-index: 999;
+  transition: background 0.2s;
+  touch-action: none;
+  white-space: nowrap;
+}
+
+.message {
+  display: none;
+  margin-top: 1.25rem;
+  font-size: 20px;
+  font-weight: 700;
+  color: #e05b7a;
+  animation: pop 0.5s ease;
+}
+
+@keyframes pop {
+  0%   { transform: scale(0.5); opacity: 0; }
+  70%  { transform: scale(1.1); }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+.confetti-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  display: none;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  top: -10px;
+  animation: cffall 1.8s ease-out forwards;
+}
+
+@keyframes cffall {
+  0%   { transform: translateY(0) rotate(0deg);     opacity: 1; }
+  100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="confetti-container" id="confetti"></div>
+
+<div class="card">
+  <div class="hearts-row">♡ ♡ ♡</div>
+  <h1 id="main-title">Do you love me?</h1>
+  <p class="subtitle" id="sub">be honest, okay?</p>
+
+  <div class="cat-wrap">
+    <img src="img/WhatsApp Image 2026-05-23 at 11.07.10.jpeg" alt="cute cat">
+  </div>
+
+  <button class="btn-yes" id="yes">Yes ♡</button>
+  <div class="message" id="msg">Yayyy! I knew it!! ♡</div>
+</div>
+
+<!-- No button lives outside card so it can float freely -->
+<button class="btn-no" id="no">No</button>
+
+<script>
+  /* Falling petals */
+  const symbols = ['♡','✿','❀','✾'];
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = symbols[i % symbols.length];
+    p.style.cssText = `
+      left:${Math.random()*100}%;
+      font-size:${13+Math.random()*12}px;
+      color:#e05b7a;
+      animation-duration:${7+Math.random()*8}s;
+      animation-delay:${Math.random()*7}s;
+    `;
+    document.body.appendChild(p);
+  }
+
+  /* Escaping No button — always clamped inside viewport */
+  const noBtn = document.getElementById('no');
+
+  function safeRandom(max) {
+    return Math.floor(Math.random() * Math.max(0, max));
+  }
+
+  function placeNoBtn() {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const bw = noBtn.offsetWidth  || 90;
+    const bh = noBtn.offsetHeight || 46;
+    const margin = 10;
+    noBtn.style.left = safeRandom(W - bw - margin * 2) + margin + 'px';
+    noBtn.style.top  = safeRandom(H - bh - margin * 2) + margin + 'px';
+  }
+
+  /* Wait for layout then place */
+  window.addEventListener('load', placeNoBtn);
+  noBtn.addEventListener('mouseover', placeNoBtn);
+  noBtn.addEventListener('click',     placeNoBtn);
+  noBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    placeNoBtn();
+  }, { passive: false });
+
+  /* Confetti */
+  function launchConfetti() {
+    const el = document.getElementById('confetti');
+    const colors = ['#e05b7a','#f9c6d0','#f7a1b5','#fddde6','#c44f69'];
+    el.style.display = 'block';
+    for (let i = 0; i < 70; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.cssText = `
+        left:${Math.random()*100}vw;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        animation-delay:${Math.random()*0.8}s;
+        animation-duration:${1.2+Math.random()}s;
+        border-radius:${Math.random()>0.5?'50%':'2px'};
+      `;
+      el.appendChild(c);
+    }
+    setTimeout(() => { el.style.display = 'none'; el.innerHTML = ''; }, 3000);
+  }
+
+  /* Yes button */
+  document.getElementById('yes').addEventListener('click', () => {
+    document.getElementById('main-title').textContent = 'I knew it ♡';
+    document.getElementById('sub').textContent = 'you make me so happy';
+    document.getElementById('msg').style.display = 'block';
+    noBtn.style.display = 'none';
+    launchConfetti();
+  });
+</script>
+</body>
+</html>
